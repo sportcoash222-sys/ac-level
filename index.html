@@ -3,31 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#030712">
+<meta name="theme-color" content="#070a0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ميزان 2050 — إبراهيم لخدمات التكييف</title>
+<title>إبراهيم للتكييف — ميزان المياه 2050</title>
 <style>
   :root {
-    --bg: #030712;
-    --hud: #00f0ff;
-    --hud-glow: rgba(0, 240, 255, 0.45);
-    --hud-dim: rgba(0, 240, 255, 0.14);
-    --glass: rgba(8, 15, 30, 0.72);
-    --border: rgba(0, 240, 255, 0.22);
-    --text: #f0f9ff;
-    --muted: #7dd3fc;
-  }
-  body.is-level {
-    --hud: #00ff9d;
-    --hud-glow: rgba(0, 255, 157, 0.6);
-    --hud-dim: rgba(0, 255, 157, 0.18);
-    --border: rgba(0, 255, 157, 0.45);
-  }
-  body.is-hold {
-    --hud: #ffb800;
-    --hud-glow: rgba(255, 184, 0, 0.55);
-    --hud-dim: rgba(255, 184, 0, 0.18);
-    --border: rgba(255, 184, 0, 0.45);
+    --bg: #070a0f;
+    --panel: #10151e;
+    --metal-1: #2a313c;
+    --metal-2: #171c24;
+    --orange: #ff6e14;
+    --orange-glow: rgba(255, 110, 20, 0.55);
+    --cyan: #00d8ff;
+    --cyan-glow: rgba(0, 216, 255, 0.45);
+    --green: #00ff95;
+    --green-glow: rgba(0, 255, 149, 0.55);
+    --text: #f1f5f9;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -39,535 +30,125 @@
     height: 100dvh;
     overflow: hidden;
     display: flex;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  /* الهيكل الخارجي: كاربون فايبر + إضاءة برتقالي محيطية */
+  .chassis {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 100dvh;
+    display: flex;
     flex-direction: column;
     justify-content: space-between;
-    position: relative;
+    padding: 8px 10px 10px;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(0, 216, 255, 0.06), transparent 60%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 6px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,0.45) 0 2px, transparent 2px 6px),
+      linear-gradient(180deg, #0b1018 0%, #06090e 100%);
+    border-left: 2px solid #1e2530;
+    border-right: 2px solid #1e2530;
+    overflow: hidden;
   }
 
-  /* توهج حواف الشاشة عند التوازن */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
+  /* خطوط الإضاءة البرتقالي في الزوايا */
+  .edge-glow {
+    position: absolute;
     pointer-events: none;
-    z-index: 10;
-    box-shadow: inset 0 0 0 2px transparent;
-    transition: box-shadow 0.25s ease;
-  }
-  body.is-level::after {
-    box-shadow: inset 0 0 45px rgba(0, 255, 157, 0.28), inset 0 0 0 2px rgba(0, 255, 157, 0.55);
-  }
-
-  /* خلفية الشبكة السايبر */
-  .cyber-grid {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
-  }
-
-  /* الأفق الليزري المتحرك 360 */
-  #horizon-wrap {
-    position: fixed;
-    inset: -70%;
     z-index: 1;
-    pointer-events: none;
-    will-change: transform;
   }
-  .h-sky {
-    position: absolute; top: 0; left: 0; right: 0; height: 50%;
-    background: linear-gradient(180deg, rgba(2, 10, 28, 0.9) 0%, rgba(0, 240, 255, 0.04) 100%);
+  .eg-tl {
+    top: 4px; left: 4px; width: 64px; height: 64px;
+    border-top: 2.5px solid var(--orange); border-left: 2.5px solid var(--orange);
+    border-radius: 14px 0 0 0;
+    box-shadow: -2px -2px 14px var(--orange-glow), inset 2px 2px 10px rgba(255,110,20,0.2);
   }
-  .h-ground {
-    position: absolute; bottom: 0; left: 0; right: 0; height: 50%;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(2, 6, 16, 0.95) 100%);
+  .eg-tr {
+    top: 4px; right: 4px; width: 64px; height: 64px;
+    border-top: 2.5px solid var(--orange); border-right: 2.5px solid var(--orange);
+    border-radius: 0 14px 0 0;
+    box-shadow: 2px -2px 14px var(--orange-glow), inset -2px 2px 10px rgba(255,110,20,0.2);
   }
-  .h-laser {
-    position: absolute; top: 50%; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, transparent 10%, var(--hud) 50%, transparent 90%);
-    box-shadow: 0 0 18px var(--hud-glow), 0 0 4px var(--hud);
-    transition: background 0.2s, box-shadow 0.2s;
+  .eg-bl {
+    bottom: 4px; left: 4px; width: 54px; height: 54px;
+    border-bottom: 2px solid var(--orange); border-left: 2px solid var(--orange);
+    border-radius: 0 0 0 14px;
+    box-shadow: -2px 2px 12px var(--orange-glow);
   }
-  .h-ticks {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 220px; height: 140px;
-    border-top: 1px dashed rgba(255,255,255,0.08);
-    border-bottom: 1px dashed rgba(255,255,255,0.08);
-  }
-
-  /* الهيدر العلوي HUD */
-  header {
-    position: relative; z-index: 5;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 12px 16px;
-    background: linear-gradient(180deg, rgba(3, 7, 18, 0.92), rgba(3, 7, 18, 0.4));
-    border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(12px);
-  }
-  .brand-wrap { display: flex; align-items: center; gap: 10px; }
-  .brand-dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: var(--hud); box-shadow: 0 0 12px var(--hud);
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.45;transform:scale(.85)} }
-  .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.3px; color: #fff; }
-  .brand-sub { font-size: 10px; color: var(--hud); letter-spacing: 1px; text-transform: uppercase; opacity: 0.85; }
-  .mode-pill {
-    font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 99px;
-    background: var(--hud-dim); color: var(--hud);
-    border: 1px solid var(--border);
-    box-shadow: 0 0 12px rgba(0,0,0,0.4);
+  .eg-br {
+    bottom: 4px; right: 4px; width: 54px; height: 54px;
+    border-bottom: 2px solid var(--orange); border-right: 2px solid var(--orange);
+    border-radius: 0 0 14px 0;
+    box-shadow: 2px 2px 12px var(--orange-glow);
   }
 
-  /* المساحة المركزية */
-  main {
-    position: relative; z-index: 4; flex: 1;
-    display: flex; align-items: center; justify-content: center;
-    padding: 8px;
+  body.is-level .chassis {
+    box-shadow: inset 0 0 38px rgba(0, 255, 149, 0.22);
   }
 
-  #rotator {
+  /* 1. لوحة الاسم المعدنية بالمسامير */
+  .nameplate {
     position: relative;
-    width: 295px;
-    display: flex; flex-direction: column; align-items: center; gap: 16px;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 5;
+    margin: 2px 8px 0;
+    padding: 8px 14px 7px;
+    text-align: center;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #3c4553 0%, #242b35 48%, #181d25 100%);
+    border: 1.5px solid #4e596a;
+    box-shadow:
+      0 6px 18px rgba(0,0,0,0.75),
+      0 0 18px rgba(255, 110, 20, 0.22),
+      inset 0 1px 1px rgba(255,255,255,0.25);
   }
+  .rivet {
+    position: absolute; width: 9px; height: 9px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #94a3b8, #334155 65%, #0f172a);
+    border: 1px solid #0f172a;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.8);
+  }
+  .r-tl { top: 6px; left: 7px; }
+  .r-tr { top: 6px; right: 7px; }
+  .r-bl { bottom: 6px; left: 7px; }
+  .r-br { bottom: 6px; right: 7px; }
 
-  /* الحلقة الهولوجرامية حول الرقم */
-  .hud-core {
+  .brand-name {
+    font-size: clamp(20px, 5.5vw, 25px);
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 65%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.85));
+    line-height: 1.15;
+  }
+  .brand-sub {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: 1.1px;
+    margin-top: 2px;
+    direction: ltr;
+  }
+  .brand-sub span { color: var(--orange); }
+
+  /* 2. سويتش المعايرة البارز (عادي <-> وضع المعايرة CAL) */
+  .cal-bar {
     position: relative;
-    width: 230px; height: 230px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-  }
-  .gyro-svg {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none;
-    filter: drop-shadow(0 0 8px var(--hud-glow));
-  }
-  #gyro-arc { transition: stroke 0.2s; }
-
-  /* زوايا التصويب (Brackets) */
-  .bracket {
-    position: absolute; width: 16px; height: 16px;
-    border-color: var(--hud); border-style: solid; opacity: 0.7;
-  }
-  .b-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
-  .b-tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; }
-  .b-bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
-  .b-br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
-
-  /* القراءة الرقمية */
-  .readout { text-align: center; z-index: 2; }
-  #angle-val {
-    font-size: 56px; font-weight: 900; line-height: 1;
-    font-variant-numeric: tabular-nums;
-    color: #fff;
-    text-shadow: 0 0 22px var(--hud-glow);
-    letter-spacing: -1px;
-  }
-  body.is-level #angle-val { color: var(--hud); }
-  #slope-mm {
-    margin-top: 6px; font-size: 12px; font-weight: 700;
-    color: var(--hud); opacity: 0.9; font-variant-numeric: tabular-nums;
-    background: var(--hud-dim); padding: 2px 10px; border-radius: 99px;
-    display: inline-block; border: 1px solid var(--border);
-  }
-  #dir-hint {
-    margin-top: 8px; font-size: 13px; font-weight: 700;
-    color: #e2e8f0; min-height: 20px;
-  }
-  body.is-level #dir-hint { color: var(--hud); text-shadow: 0 0 10px var(--hud-glow); }
-
-  /* أنبوب البلازما الأفقي */
-  #tube-mode { width: 100%; }
-  .plasma-tube {
-    position: relative; width: 100%; height: 54px; border-radius: 27px;
-    background: linear-gradient(180deg, rgba(2,6,23,0.95), rgba(15,23,42,0.85), rgba(2,6,23,0.95));
-    border: 1.5px solid var(--border);
-    box-shadow: inset 0 6px 18px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.6), 0 0 14px var(--hud-dim);
-    overflow: hidden;
-  }
-  .tube-scale {
-    position: absolute; inset: 0;
-    background: repeating-linear-gradient(90deg, transparent, transparent 18px, rgba(255,255,255,0.08) 18px, rgba(255,255,255,0.08) 19px);
-    pointer-events: none;
-  }
-  .gate {
-    position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: 48px;
-    border-left: 2px solid var(--hud);
-    border-right: 2px solid var(--hud);
-    background: var(--hud-dim);
-    z-index: 3; pointer-events: none;
-    box-shadow: 0 0 12px var(--hud-glow);
-  }
-  .plasma-bubble {
-    position: absolute; top: 50%; left: 50%;
-    width: 38px; height: 38px; border-radius: 50%;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--hud) 45%, rgba(0, 60, 80, 0.9) 100%);
-    box-shadow: 0 0 22px var(--hud), inset 0 -4px 8px rgba(0,0,0,0.4);
-    z-index: 2; will-change: left;
-  }
-
-  /* وضع السطح الراداري 2D */
-  #flat-mode {
-    display: none; position: relative;
-    width: 215px; height: 215px; border-radius: 50%;
-    background: radial-gradient(circle, var(--hud-dim) 0%, rgba(3,7,18,0.95) 75%);
-    border: 2px solid var(--border);
-    box-shadow: inset 0 0 35px rgba(0,0,0,0.9), 0 0 25px var(--hud-dim);
-  }
-  .sonar {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    border-radius: 50%; border: 1px solid var(--border); pointer-events: none;
-  }
-  .s1 { width: 52px; height: 52px; border-color: var(--hud); border-width: 1.5px; }
-  .s2 { width: 120px; height: 120px; border-style: dashed; }
-  .s3 { width: 175px; height: 175px; opacity: 0.45; }
-  .axis-h { position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--border); }
-  .axis-v { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--border); }
-  #flat-bubble {
-    position: absolute; top: 50%; left: 50%;
-    width: 38px; height: 38px; border-radius: 50%;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle at 32% 28%, #fff 0%, var(--hud) 45%, #022c22 100%);
-    box-shadow: 0 0 24px var(--hud);
-    z-index: 3;
-  }
-
-  /* لوحة التحكم السفلية */
-  footer {
-    position: relative; z-index: 6;
-    padding: 10px 12px 14px;
-    background: var(--glass);
-    backdrop-filter: blur(18px);
-    border-top: 1px solid var(--border);
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .dock-row { display: grid; gap: 7px; }
-  .cols-3 { grid-template-columns: repeat(3, 1fr); }
-  .cols-4 { grid-template-columns: repeat(4, 1fr); }
-
-  button {
-    position: relative;
-    background: rgba(15, 23, 42, 0.78);
-    color: #cbd5e1;
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 6px 6px 2px;
+    padding: 5px 10px;
     border-radius: 12px;
-    padding: 10px 4px;
-    font-size: 12px; font-weight: 700; font-family: inherit;
+    background: rgba(15, 21, 31, 0.85);
+    border: 1px solid #263040;
     cursor: pointer;
-    transition: all 0.18s ease;
-    overflow: hidden;
   }
-  button:active { transform: scale(0.96); }
-  button.active {
-    background: var(--hud-dim);
-    color: var(--hud);
-    border-color: var(--hud);
-    box-shadow: 0 0 14px var(--hud-dim), inset 0 0 8px var(--hud-dim);
-  }
-  button.warn {
-    background: rgba(255, 184, 0, 0.2);
-    color: #ffb800;
-    border-color: #ffb800;
-    box-shadow: 0 0 14px rgba(255, 184, 0, 0.35);
-  }
-
-  #perm-btn {
-    display: none; width: 100%; padding: 13px;
-    font-size: 14px; font-weight: 800; color: #030712;
-    background: linear-gradient(90deg, #00f0ff, #00ff9d);
-    border: none; border-radius: 14px;
-    box-shadow: 0 0 24px rgba(0, 240, 255, 0.5);
-  }
-
-  .telemetry {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 10px; font-family: ui-monospace, monospace;
-    color: rgba(148, 163, 184, 0.8); direction: ltr;
-    padding: 2px 4px 0;
-  }
-  .telemetry span.live { color: var(--hud); font-weight: 700; }
-</style>
-</head>
-<body>
-
-<div class="cyber-grid"></div>
-
-<div id="horizon-wrap">
-  <div class="h-sky"></div>
-  <div class="h-ground"></div>
-  <div class="h-ticks"></div>
-  <div class="h-laser"></div>
-</div>
-
-<header>
-  <div class="brand-wrap">
-    <div class="brand-dot"></div>
-    <div>
-      <div class="brand-title">إبراهيم لخدمات التكييف والتبريد</div>
-      <div class="brand-sub">AC LEVEL HUD • 2050 EDITION</div>
-    </div>
-  </div>
-  <div class="mode-pill" id="mode-badge">وضع المسطرة</div>
-</header>
-
-<main>
-  <div id="rotator">
-    <div class="hud-core" id="hud-core">
-      <div class="bracket b-tl"></div>
-      <div class="bracket b-tr"></div>
-      <div class="bracket b-bl"></div>
-      <div class="bracket b-br"></div>
-
-      <svg class="gyro-svg" viewBox="0 0 220 220">
-        <circle cx="110" cy="110" r="98" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" stroke-dasharray="3 6"/>
-        <circle cx="110" cy="110" r="88" fill="none" stroke="rgba(0,240,255,0.16)" stroke-width="1"/>
-        <circle id="gyro-arc" cx="110" cy="110" r="93" fill="none" stroke="var(--hud)" stroke-width="4" stroke-linecap="round"
-                stroke-dasharray="584" stroke-dashoffset="584" transform="rotate(-90 110 110)"/>
-      </svg>
-
-      <div class="readout">
-        <div id="angle-val">0.0°</div>
-        <div id="slope-mm">0 مم / متر</div>
-        <div id="dir-hint">جاري الاتصال بالحساس...</div>
-      </div>
-    </div>
-
-    <div id="tube-mode">
-      <div class="plasma-tube">
-        <div class="tube-scale"></div>
-        <div class="gate"></div>
-        <div class="plasma-bubble" id="bubble"></div>
-      </div>
-    </div>
-
-    <div id="flat-mode">
-      <div class="axis-h"></div>
-      <div class="axis-v"></div>
-      <div class="sonar s3"></div>
-      <div class="sonar s2"></div>
-      <div class="sonar s1"></div>
-      <div id="flat-bubble"></div>
-    </div>
-  </div>
-</main>
-
-<footer>
-  <button id="perm-btn">⚡ تفعيل حساسات الميزان</button>
-
-  <div class="dock-row cols-3">
-    <button id="s-left" onclick="setTarget(-1.5)">صرف يسار -1.5°</button>
-    <button id="s-zero" class="active" onclick="setTarget(0)">ميزان 0.0°</button>
-    <button id="s-right" onclick="setTarget(1.5)">صرف يمين +1.5°</button>
-  </div>
-
-  <div class="dock-row cols-4">
-    <button id="btn-hold" onclick="toggleHold()">تثبيت</button>
-    <button id="btn-timer" onclick="startTimer()">مؤقت 3ث</button>
-    <button id="btn-cal" onclick="calibrate()">معايرة</button>
-    <button id="btn-snd" class="active" onclick="toggleSound()">صوت ✓</button>
-  </div>
-
-  <div class="telemetry">
-    <span id="diag-src" class="live">STANDBY</span>
-    <span id="diag-xyz">X:0.0  Y:0.0  Z:0.0</span>
-  </div>
-</footer>
-
-<script>
-let target = 0, calOffset = parseFloat(localStorage.getItem('ac_cal_2050') || '0');
-let hold = false, soundOn = true, wasLevel = false, timerId = null;
-let smoothAngle = 0, smoothX = 0, smoothY = 0;
-let gotMotion = false, gotOri = false;
-let rawAngle = 0;
-let audioCtx = null;
-
-const $ = id => document.getElementById(id);
-
-function beep(freq = 1200, dur = 0.11) {
-  if (!soundOn) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'sine'; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.14, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + dur);
-    if (navigator.vibrate) navigator.vibrate(35);
-  } catch (e) {}
-}
-
-function setTarget(val) {
-  target = val;
-  $('s-left').classList.toggle('active', val === -1.5);
-  $('s-zero').classList.toggle('active', val === 0);
-  $('s-right').classList.toggle('active', val === 1.5);
-  beep(800, 0.05);
-}
-
-function toggleHold(forceState) {
-  hold = typeof forceState === 'boolean' ? forceState : !hold;
-  document.body.classList.toggle('is-hold', hold);
-  $('btn-hold').classList.toggle('warn', hold);
-  $('btn-hold').textContent = hold ? 'فك التثبيت' : 'تثبيت';
-  beep(hold ? 650 : 900, 0.07);
-}
-
-function startTimer() {
-  if (timerId) { clearInterval(timerId); timerId = null; $('btn-timer').textContent = 'مؤقت 3ث'; $('btn-timer').classList.remove('warn'); return; }
-  if (hold) toggleHold(false);
-  let sec = 3;
-  $('btn-timer').classList.add('warn');
-  $('btn-timer').textContent = `ثبات ${sec}...`;
-  beep(700, 0.06);
-  timerId = setInterval(() => {
-    sec--;
-    if (sec > 0) {
-      $('btn-timer').textContent = `ثبات ${sec}...`;
-      beep(700, 0.06);
-    } else {
-      clearInterval(timerId); timerId = null;
-      $('btn-timer').textContent = 'مؤقت 3ث';
-      $('btn-timer').classList.remove('warn');
-      toggleHold(true);
-      beep(1400, 0.22);
-    }
-  }, 1000);
-}
-
-function calibrate() {
-  const nearest = Math.round(rawAngle / 90) * 90;
-  calOffset = rawAngle - nearest;
-  localStorage.setItem('ac_cal_2050', calOffset.toFixed(2));
-  $('btn-cal').classList.add('active');
-  $('btn-cal').textContent = 'تم ✓';
-  beep(1050, 0.1);
-  setTimeout(() => { $('btn-cal').classList.remove('active'); $('btn-cal').textContent = 'معايرة'; }, 1200);
-}
-
-function toggleSound() {
-  soundOn = !soundOn;
-  $('btn-snd').classList.toggle('active', soundOn);
-  $('btn-snd').textContent = soundOn ? 'صوت ✓' : 'صامت';
-}
-
-function updateUI(angle360, flat, fx, fy, srcName, xyzText) {
-  if (hold) return;
-  rawAngle = angle360;
-
-  let diff = angle360 - smoothAngle;
-  while (diff > 180) diff -= 360;
-  while (diff < -180) diff += 360;
-  smoothAngle += diff * 0.22;
-
-  smoothX += (fx - smoothX) * 0.22;
-  smoothY += (fy - smoothY) * 0.22;
-
-  const snap = Math.round(smoothAngle / 90) * 90;
-  let tilt = (smoothAngle - snap) - calOffset;
-  if (tilt > 45) tilt -= 90;
-  if (tilt < -45) tilt += 90;
-
-  $('horizon-wrap').style.transform = `rotate(${smoothAngle.toFixed(2)}deg)`;
-  $('rotator').style.transform = flat ? 'rotate(0deg)' : `rotate(${snap}deg)`;
-
-  $('mode-badge').textContent = flat ? 'رادار السطح 2D' : (Math.abs(snap) === 90 ? 'وضع الجنب (أفقي)' : 'وضع المسطرة');
-  $('hud-core').style.display = flat ? 'none' : 'flex';
-  $('tube-mode').style.display = flat ? 'none' : 'block';
-  $('flat-mode').style.display = flat ? 'block' : 'none';
-
-  let leveled = false;
-  if (flat) {
-    const err = Math.hypot(smoothX, smoothY);
-    leveled = err <= 0.6;
-    const px = Math.max(-78, Math.min(78, smoothX * 3.2));
-    const py = Math.max(-78, Math.min(78, smoothY * 3.2));
-    $('flat-bubble').style.left = `calc(50% + ${px}px)`;
-    $('flat-bubble').style.top = `calc(50% + ${py}px)`;
-    $('diag-src').textContent = leveled ? 'LOCKED 2D ✓' : `${srcName} • ${err.toFixed(1)}°`;
-  } else {
-    const err = tilt - target;
-    leveled = Math.abs(err) <= 0.4;
-    $('angle-val').textContent = (tilt >= 0 ? '+' : '') + tilt.toFixed(1) + '°';
-    const mmPerM = Math.round(Math.tan(Math.abs(tilt) * Math.PI / 180) * 1000);
-    $('slope-mm').textContent = `${mmPerM} مم / متر`;
-
-    // قوس الجيروسكوب
-    const frac = Math.min(1, Math.abs(err) / 45);
-    const arcLen = 584;
-    $('gyro-arc').style.strokeDashoffset = leveled ? 0 : (arcLen * (1 - Math.max(0.04, frac)));
-
-    const pct = Math.max(8, Math.min(92, 50 - (err * 2.8)));
-    $('bubble').style.left = pct + '%';
-
-    if (leveled) {
-      $('dir-hint').textContent = target === 0 ? 'موزون بالملّي • LOCKED ✓' : `ميل الصرف (${target}°) مضبوط ✓`;
-    } else {
-      $('dir-hint').textContent = err > 0 ? 'ارفع الجنب اليمين ↖' : 'ارفع الجنب الشمال ↗';
-    }
-    $('diag-src').textContent = leveled ? 'SYS: LOCKED ✓' : `SYS: ${srcName} LIVE`;
-  }
-
-  document.body.classList.toggle('is-level', leveled);
-  if (leveled && !wasLevel) beep(1350, 0.14);
-  wasLevel = leveled;
-  $('diag-xyz').textContent = xyzText;
-}
-
-function onMotion(e) {
-  const g = e.accelerationIncludingGravity;
-  if (!g || (g.x === null && g.y === null)) return;
-  const x = g.x || 0, y = g.y || 0, z = g.z || 0;
-  if (Math.abs(x) + Math.abs(y) + Math.abs(z) < 0.5) return;
-  gotMotion = true;
-  $('perm-btn').style.display = 'none';
-  const flat = Math.abs(z) > 8.2 && Math.hypot(x, y) < 4.5;
-  const angle360 = Math.atan2(x, y) * (180 / Math.PI);
-  const fx = Math.atan2(x, z) * (180 / Math.PI);
-  const fy = Math.atan2(y, z) * (180 / Math.PI);
-  updateUI(angle360, flat, fx, fy, 'MOT', `X:${x.toFixed(1)} Y:${y.toFixed(1)} Z:${z.toFixed(1)}`);
-}
-
-function onOri(e) {
-  if (gotMotion) return;
-  if (e.beta === null && e.gamma === null) return;
-  gotOri = true;
-  $('perm-btn').style.display = 'none';
-  const b = e.beta || 0, g = e.gamma || 0;
-  const flat = Math.abs(b) < 35 && Math.abs(g) < 35;
-  updateUI(-g, flat, g, b, 'ORI', `β:${b.toFixed(1)} γ:${g.toFixed(1)}`);
-}
-
-function startSensors() {
-  window.addEventListener('devicemotion', onMotion, true);
-  window.addEventListener('deviceorientation', onOri, true);
-  window.addEventListener('deviceorientationabsolute', onOri, true);
-}
-
-if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-  $('perm-btn').style.display = 'block';
-  $('dir-hint').textContent = 'اضغط «تفعيل الحساسات» بالأسفل';
-  $('perm-btn').onclick = async () => {
-    try {
-      const r = await DeviceMotionEvent.requestPermission();
-      if (r === 'granted') { $('perm-btn').style.display = 'none'; startSensors(); beep(1000, 0.1); }
-      else { $('diag-src').textContent = 'PERMISSION DENIED'; }
-    } catch (e) { startSensors(); $('perm-btn').style.display = 'none'; }
-  };
-} else {
-  startSensors();
-}
-</script>
-</body>
-</html>
+  .cal-label {
+    display: flex; align-items: center; gap
